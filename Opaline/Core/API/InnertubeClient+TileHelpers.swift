@@ -201,24 +201,31 @@ private extension InnertubeClient {
         }.first
     }
 
+    /// Views and date. Older TV tiles put them on a line of their own
+    /// under the channel name; current ones put everything on one line —
+    /// channel, a spacer, a play icon, views, a spacer, date — so the
+    /// channel name, first on that line, is skipped.
     static func parseTileTiming(
         lines: [[String: Any]]
     ) -> (viewCount: String?, publishedAt: String?) {
-        guard lines.count > 1 else {
+        let lineItems = lines.map { line in
+            (line[RendererKey.line] as? [String: Any])?[JSONKey.items]
+                as? [[String: Any]] ?? []
+        }
+        let items: ArraySlice<[String: Any]>
+        if lineItems.count > 1 {
+            items = lineItems[1][...]
+        } else if let only = lineItems.first {
+            items = only.dropFirst()
+        } else {
             return (nil, nil)
         }
-        let lineDict = lines[1][RendererKey.line]
-            as? [String: Any]
-        let items = lineDict?[JSONKey.items]
-            as? [[String: Any]] ?? []
         var viewCount: String?
         var publishedAt: String?
-        for li in items {
-            let rdr = li[RendererKey.lineItem]
-                as? [String: Any]
-            let text = simpleText(
-                from: rdr?[JSONKey.text]
-            ) ?? ""
+        for item in items {
+            guard let text = timingText(of: item) else {
+                continue
+            }
             classifyTimingText(
                 text,
                 viewCount: &viewCount,
@@ -226,6 +233,19 @@ private extension InnertubeClient {
             )
         }
         return (viewCount, publishedAt)
+    }
+
+    /// The spoken form where there is one: the visible text is abbreviated
+    /// now ("4 г. назад", "1,8 млн"), which the date keywords don't match,
+    /// while the accessibility label spells it out ("4 года назад").
+    private static func timingText(of item: [String: Any]) -> String? {
+        let text = (item[RendererKey.lineItem] as? [String: Any])?[JSONKey.text]
+            as? [String: Any]
+        let label = (text?["accessibility"] as? [String: Any])?
+            .digString("accessibilityData", "label")
+        let raw = label ?? simpleText(from: text) ?? ""
+        let trimmed = raw.trimmingCharacters(in: .whitespaces)
+        return trimmed.isEmpty ? nil : trimmed
     }
 
     static func classifyTimingText(

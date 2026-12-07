@@ -226,26 +226,39 @@ private extension InnertubeClient {
             guard let text = timingText(of: item) else {
                 continue
             }
-            classifyTimingText(
-                text,
-                viewCount: &viewCount,
-                publishedAt: &publishedAt
-            )
+            // Views keep the short visible form ("1,8 млн"); the date keeps
+            // the spoken one, the only form the date sort can read.
+            if isViewCountText(text.spoken) {
+                viewCount = text.visible
+            } else {
+                classifyTimingText(
+                    text.spoken,
+                    viewCount: &viewCount,
+                    publishedAt: &publishedAt
+                )
+            }
         }
         return (viewCount, publishedAt)
     }
 
-    /// The spoken form where there is one: the visible text is abbreviated
-    /// now ("4 г. назад", "1,8 млн"), which the date keywords don't match,
-    /// while the accessibility label spells it out ("4 года назад").
-    private static func timingText(of item: [String: Any]) -> String? {
+    /// The visible text and its spoken form. The visible date is abbreviated
+    /// now ("4 г. назад"), which still reads as a date but has no unit the
+    /// sort understands; the accessibility label spells it out ("4 года назад").
+    private static func timingText(
+        of item: [String: Any]
+    ) -> (visible: String, spoken: String)? {
         let text = (item[RendererKey.lineItem] as? [String: Any])?[JSONKey.text]
             as? [String: Any]
         let label = (text?["accessibility"] as? [String: Any])?
-            .digString("accessibilityData", "label")
-        let raw = label ?? simpleText(from: text) ?? ""
-        let trimmed = raw.trimmingCharacters(in: .whitespaces)
-        return trimmed.isEmpty ? nil : trimmed
+            .digString("accessibilityData", "label")?
+            .trimmingCharacters(in: .whitespaces)
+        let visible = (simpleText(from: text) ?? "")
+            .trimmingCharacters(in: .whitespaces)
+        let spoken = label.flatMap { $0.isEmpty ? nil : $0 } ?? visible
+        guard !spoken.isEmpty else {
+            return nil
+        }
+        return (visible.isEmpty ? spoken : visible, spoken)
     }
 
     static func classifyTimingText(

@@ -236,8 +236,8 @@ private extension InnertubeClient {
     }
 
     /// The spoken form where there is one: the visible text is abbreviated
-    /// now ("4 г. назад", "1,8 млн"), which the date keywords don't match,
-    /// while the accessibility label spells it out ("4 года назад").
+    /// now ("4 г. назад", "1,8 млн"), with no unit the date sort can read and
+    /// no word for views, while the accessibility label spells both out.
     private static func timingText(of item: [String: Any]) -> String? {
         let text = (item[RendererKey.lineItem] as? [String: Any])?[JSONKey.text]
             as? [String: Any]

@@ -149,6 +149,8 @@ extension WatchViewController {
     @objc
     func toggleDescription() {
         descriptionExpanded.toggle()
+        // Builds the text on the way open, drops it on the way closed.
+        applyDescriptionText()
         updateDescriptionUI()
     }
 

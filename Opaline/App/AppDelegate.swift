@@ -159,6 +159,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         ChannelInfoStore.shared.configure(
             channelService: dependencies.channelService
         )
+        ContextMenuStore.shared.configure(feedService: dependencies.feedService)
         VideoRouter.shared.channelViewControllerFactory = { [dependencies] id, name in
             dependencies.makeChannelViewController(channelId: id, channelName: name)
         }

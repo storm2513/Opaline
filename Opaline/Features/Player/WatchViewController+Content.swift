@@ -557,9 +557,7 @@ extension WatchViewController {
         // sidebar scrolls on its own — without this the new list opens at
         // wherever the last one was left, headers already off the top.
         relatedCollectionView.setContentOffset(.zero, animated: false)
-        commentThreads = []
-        commentRows = []
-        commentHeightCache = [:]
+        (commentThreads, commentRows, commentHeightCache) = ([], [], [:])
         commentsContinuation = nil
         isLoadingComments = false
         descriptionExpanded = false

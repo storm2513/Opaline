@@ -44,10 +44,7 @@ extension VideoPlayerView {
             else {
                 return
             }
-            let target = CMTime(
-                seconds: progress * self.duration,
-                preferredTimescale: 600
-            )
+            let target = CMTime(seconds: progress * self.duration, preferredTimescale: 600)
             currentPlayer.seek(
                 to: target,
                 toleranceBefore: .zero,

@@ -36,6 +36,7 @@ extension VideoPlayerView {
             self?.pauseAutoHide()
         }
         seekBar.onScrubEnd = { [weak self] progress in
+            self?.seekPreview.hide()
             // No length yet (the next item is still loading): nothing to
             // measure the bar against, so a release would seek to 0.
             guard let self,
@@ -64,6 +65,7 @@ extension VideoPlayerView {
             let seconds = progress * self.duration
             self.currentTimeLabel.text = formatTime(seconds)
             self.updateChapterTitle(at: seconds)
+            self.showSeekPreview(at: progress)
         }
     }
 

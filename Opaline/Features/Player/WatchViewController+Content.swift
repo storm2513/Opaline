@@ -537,6 +537,7 @@ extension WatchViewController {
         // set them for.
         videoPlayerView?.isLooping = false
         videoPlayerView?.subtitleSizeOverride = nil
+        videoPlayerView?.seekPreview.storyboard = nil
         // The playhead is too: a recovery before the new video has played
         // would otherwise seek it to where the previous one stopped. And
         // the new video's own saved position is sought once ready.

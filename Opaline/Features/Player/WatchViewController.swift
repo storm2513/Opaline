@@ -82,10 +82,9 @@ final class WatchViewController: UIViewController {
     /// landing twice) doesn't re-run the linkify pass.
     var descriptionAttributedCache: DescriptionAttributedCache?
     let sponsorBlock = SponsorBlockController()
-    var autoplayOverlay: AutoplayOverlayView?
+    var autoplayOverlay: AutoplayOverlayView?, isShowingPlaybackError = false
     let playbackFacade = PlaybackFacade()
-    var pageLoadToken = CancellationToken()
-    var isLoadingQueuePage = false, isShowingPlaybackError = false
+    var pageLoadToken = CancellationToken(), isLoadingQueuePage = false
     var isOuterScrollViewDragging = false, didSeekToSavedPosition = false
     /// Source-reported: duration, and where the stream itself starts.
     var preparedDuration: Double?, itemStartsAt: Double?, didVideoBecomeReady = false

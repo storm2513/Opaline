@@ -548,14 +548,12 @@ extension WatchViewController {
         deactivateSubtitles()
         watchPage = nil
         applyChapters()
-        didVideoBecomeReady = false
         // In the background the last item plays on until the next one is
         // ready, but its errors are no longer this video's.
         errorLogReader = nil
-        isShowingPlaybackError = false
+        (didVideoBecomeReady, isShowingPlaybackError) = (false, false)
         isLoadingRelated = true
-        allRelatedVideos = []
-        visibleRelatedVideos = []
+        (allRelatedVideos, visibleRelatedVideos) = ([], [])
         sideEffectsStartedForVideoId = nil
         relatedCollectionView.reloadData()
         // The screen is reused for the next video, and in landscape the

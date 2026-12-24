@@ -29,7 +29,6 @@ extension WatchViewController {
         guard !pageLoadToken.isCancelled else {
             return
         }
-        isShowingPlaybackError = false
         if let saved = savedPlayerForBackground {
             savedPlayerForBackground = nil
             attachToExistingPlayer(
@@ -40,7 +39,7 @@ extension WatchViewController {
         }
         resetPlaybackSurfaces()
         playerSpinner.stopAnimating()
-        playerStatusLabel.isHidden = true
+        (playerStatusLabel.isHidden, isShowingPlaybackError) = (true, false)
         PlaybackBufferPolicy.configure(item: item)
         startObservingPlayerItem(item)
         let player = PerfTrace.measure("watch.playerCreate") { AVPlayer(playerItem: item) }
@@ -70,7 +69,7 @@ extension WatchViewController {
             stopObservingPlayerItem(old)
         }
         // An error of the last video may have been brought to the front.
-        playerStatusLabel.isHidden = true
+        (playerStatusLabel.isHidden, isShowingPlaybackError) = (true, false)
         if let playerView = videoPlayerView {
             playerContainer.bringSubviewToFront(playerView)
         }

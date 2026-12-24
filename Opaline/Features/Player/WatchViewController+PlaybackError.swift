@@ -21,6 +21,20 @@ extension WatchViewController {
         }
     }
 
+    /// The error belongs on top of a player that stopped, and nowhere once it
+    /// plays: AVPlayer can get past an error on its own. Leaving fullscreen
+    /// puts the player view back on top, so this runs again after that.
+    func raisePlaybackError() {
+        guard !playerStatusLabel.isHidden, playerStatusLabel.textColor == .systemRed else {
+            return
+        }
+        if videoPlayerView?.player?.timeControlStatus == .playing {
+            playerStatusLabel.isHidden = true
+        } else {
+            playerContainer.bringSubviewToFront(playerStatusLabel)
+        }
+    }
+
     /// A quality or track switch failed; the old item keeps playing.
     func showSwitchError(_ message: String) {
         DispatchQueue.main.async { [weak self] in

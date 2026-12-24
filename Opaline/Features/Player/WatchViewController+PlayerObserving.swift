@@ -183,16 +183,13 @@ extension WatchViewController {
         if recoverIfOwnItemFailed(item) {
             return
         }
-        // A URL error is our loopback server: gone with a suspension, or
-        // unable to serve a segment.
-        if code == -12_660 || domain == "CoreMediaErrorDomain" || domain == NSURLErrorDomain {
-            hasSeenPlaybackError = true
-            if !isRecoveringPlayback {
-                AppLog.player(
-                    "player failure — scheduling recovery"
-                )
-                recoverPlayback()
-            }
+        // Whatever the domain, a failed item never plays again.
+        hasSeenPlaybackError = true
+        if !isRecoveringPlayback {
+            AppLog.player(
+                "player failure — scheduling recovery"
+            )
+            recoverPlayback()
         }
     }
 
@@ -265,13 +262,16 @@ extension WatchViewController {
         let comment = last.errorComment ?? "nil"
         let uri = last.uri ?? "nil"
         AppLog.player(
-            "player error log:"
-                + " domain=\(domain),"
-                + " code=\(last.errorStatusCode),"
-                + " comment=\(comment),"
-                + " uri=\(uri)"
+            "player error log: domain=\(domain), code=\(last.errorStatusCode),"
+                + " comment=\(comment), uri=\(uri)"
         )
         if last.errorStatusCode == 403, item === videoPlayerView?.player?.currentItem {
+            // Not over while it plays: AVPlayer retries by itself, and the
+            // item fails if that does not help.
+            if playbackFacade.isRecoverySpent,
+               videoPlayerView?.player?.timeControlStatus == .playing {
+                return
+            }
             hasSeenPlaybackError = true
             if !isRecoveringPlayback {
                 AppLog.player(

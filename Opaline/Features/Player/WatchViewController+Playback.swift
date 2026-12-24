@@ -165,6 +165,7 @@ extension WatchViewController {
             if self?.pendingRecoverySeek == false, self?.savedPlayerForBackground == nil {
                 self?.lastPlaybackPosition = time
             }
+            self?.raisePlaybackError()
             self?.sponsorBlock.checkTime(time)
             NowPlayingService.shared.updatePosition(time)
             self?.videoPlayerView?.updateSubtitle(at: time)

@@ -122,6 +122,7 @@ extension WatchViewController {
         setNeedsUpdateOfHomeIndicatorAutoHidden()
         updateLayoutForSize()
         updateQueueBar()
+        raisePlaybackError()
     }
 }
 

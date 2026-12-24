@@ -16,6 +16,9 @@ struct RecoveryState {
     /// False when the user is only now coming back to the video: it is
     /// rebuilt and left paused rather than starting with sound.
     var resumesPlayback = true
+    /// The video never started, so there is no position to come back to: it
+    /// opens at its saved one as usual.
+    var isFirstStart = false
 
     /// A recovery that should still be resolving — its item not ready yet.
     var isFresh: Bool {
@@ -53,9 +56,10 @@ extension WatchViewController {
         )
         recovery.token?.cancel()
         let token = CancellationToken()
-        // Rebuilding helps a stream that stopped, not an age-restricted one
-        // YouTube never started to serve.
+        // One rebuild tells a lost connection from an age-restricted video
+        // YouTube never starts to serve.
         let isRefused = !didVideoBecomeReady
+            && playbackFacade.recoveryAttempts > 0
             && playbackFacade.activeChain?.isAgeRestricted == true
         guard !isRefused, playbackFacade.recover(cancellationToken: token) else {
             let key = isRefused ? "player.error.ageRestricted" : "player.error.playback"
@@ -67,7 +71,8 @@ extension WatchViewController {
             startedAt: Date(),
             token: token,
             replacedItem: videoPlayerView?.player?.currentItem,
-            resumesPlayback: resume
+            resumesPlayback: resume,
+            isFirstStart: !didVideoBecomeReady
         )
         hasSeenPlaybackError = false
         pendingRecoverySeek = true
@@ -87,7 +92,13 @@ extension WatchViewController {
         // Errors that came in while the rebuild ran belonged to the old item.
         (isRecoveringPlayback, hasSeenPlaybackError) = (false, false)
         let resume = recovery.resumesPlayback
+        let isFirstStart = recovery.isFirstStart
         recovery = RecoveryState()
+        if isFirstStart {
+            pendingRecoverySeek = false
+            resumeAfterRecovery(resume)
+            return false
+        }
         let target = lastPlaybackPosition
         // A rebuilt stream that already opens at the playhead is where it
         // needs to be. Seeking there anyway leaves the player working the head

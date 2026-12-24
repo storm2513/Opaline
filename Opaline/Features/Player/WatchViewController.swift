@@ -87,7 +87,7 @@ final class WatchViewController: UIViewController {
     var pageLoadToken = CancellationToken(), isLoadingQueuePage = false
     var isOuterScrollViewDragging = false, didSeekToSavedPosition = false
     /// Source-reported: duration, and where the stream itself starts.
-    var preparedDuration: Double?, itemStartsAt: Double?
+    var preparedDuration: Double?, itemStartsAt: Double?, didVideoBecomeReady = false
     var captionTracks: [SubtitleTrack] = [], activeSubtitleLanguage: String?
     var backgroundEnteredAt: Date?, savedPlayerForBackground: AVPlayer?, recovery = RecoveryState()
     var isRecoveringPlayback = false, hasSeenPlaybackError = false, heldAutoplay: Video?

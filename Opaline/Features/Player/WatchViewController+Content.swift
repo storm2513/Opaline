@@ -548,6 +548,7 @@ extension WatchViewController {
         deactivateSubtitles()
         watchPage = nil
         applyChapters()
+        didVideoBecomeReady = false
         isLoadingRelated = true
         allRelatedVideos = []
         visibleRelatedVideos = []

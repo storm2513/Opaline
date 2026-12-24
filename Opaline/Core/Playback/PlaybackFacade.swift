@@ -230,7 +230,7 @@ extension PlaybackFacade {
                 return
             }
             guard isBotCheck(error) else {
-                context?.showPlaybackError("player.error.playback".localized)
+                context?.showPlaybackError(failureMessage(for: error))
                 return
             }
             if !retryAfterBotCheck(cancellation: cancellation) {

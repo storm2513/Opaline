@@ -69,6 +69,7 @@ extension WatchViewController {
     ) {
         switch item.status {
         case .readyToPlay:
+            didVideoBecomeReady = true
             logReadyToPlay(item)
         case .failed:
             logPlaybackFailure(item)
@@ -183,10 +184,9 @@ extension WatchViewController {
         if recoverIfOwnItemFailed(item) {
             return
         }
-        // -1004/-1005 here are the loopback server, gone with a suspension.
-        let loopbackLost = domain == NSURLErrorDomain && [-1_004, -1_005].contains(code)
-        if code == -12_660
-            || domain == "CoreMediaErrorDomain" || loopbackLost {
+        // A URL error is our loopback server: gone with a suspension, or
+        // unable to serve a segment.
+        if code == -12_660 || domain == "CoreMediaErrorDomain" || domain == NSURLErrorDomain {
             hasSeenPlaybackError = true
             if !isRecoveringPlayback {
                 AppLog.player(
@@ -285,16 +285,6 @@ extension WatchViewController {
                 )
                 recoverPlayback()
             }
-        }
-    }
-
-    func showPlaybackError(_ message: String) {
-        DispatchQueue.main.async { [weak self] in
-            self?.playerSpinner.stopAnimating()
-            self?.playerStatusLabel.text =
-                "player.error.withMessage".localized(with: message)
-            self?.playerStatusLabel.textColor =
-                .systemRed
         }
     }
 }

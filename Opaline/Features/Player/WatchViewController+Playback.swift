@@ -68,6 +68,11 @@ extension WatchViewController {
         if let old = player.currentItem {
             stopObservingPlayerItem(old)
         }
+        // An error of the last video may have been brought to the front.
+        playerStatusLabel.isHidden = true
+        if let playerView = videoPlayerView {
+            playerContainer.bringSubviewToFront(playerView)
+        }
         PlaybackBufferPolicy.configure(item: item)
         startObservingPlayerItem(item)
         player.replaceCurrentItem(with: item)

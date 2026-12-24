@@ -131,7 +131,7 @@ extension WatchViewController {
                     // read it again now.
                     self?.attachPrepared(prepared, resumeAt: self?.rebuildPlayhead)
                 case .failure:
-                    self?.showPlaybackError(
+                    self?.showSwitchError(
                         "player.error.qualitySwitch".localized
                     )
                 }

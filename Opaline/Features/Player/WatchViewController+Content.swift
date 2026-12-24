@@ -549,6 +549,9 @@ extension WatchViewController {
         watchPage = nil
         applyChapters()
         didVideoBecomeReady = false
+        // In the background the last item plays on until the next one is
+        // ready, but its errors are no longer this video's.
+        errorLogReader = nil
         isLoadingRelated = true
         allRelatedVideos = []
         visibleRelatedVideos = []

@@ -29,6 +29,7 @@ extension WatchViewController {
         guard !pageLoadToken.isCancelled else {
             return
         }
+        isShowingPlaybackError = false
         if let saved = savedPlayerForBackground {
             savedPlayerForBackground = nil
             attachToExistingPlayer(

@@ -274,10 +274,10 @@ extension WatchViewController {
                 + " comment=\(comment), uri=\(uri)"
         )
         if last.errorStatusCode == 403, item === videoPlayerView?.player?.currentItem {
-            // Not over while it plays: AVPlayer retries by itself, and the
-            // item fails if that does not help.
-            if playbackFacade.isRecoverySpent,
-               videoPlayerView?.player?.timeControlStatus == .playing {
+            // AVPlayer retries by itself, and the item fails if that does not
+            // help. Only then is a rebuilt stream, or the last one, over.
+            if playbackFacade.isRecoverySpent
+                || (playbackFacade.recoveryAttempts > 0 && item.status != .readyToPlay) {
                 return
             }
             hasSeenPlaybackError = true

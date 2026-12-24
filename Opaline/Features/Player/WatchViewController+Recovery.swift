@@ -99,6 +99,11 @@ extension WatchViewController {
             resumeAfterRecovery(resume)
             return false
         }
+        seekRebuiltItem(item, resume: resume)
+        return true
+    }
+
+    private func seekRebuiltItem(_ item: AVPlayerItem, resume: Bool) {
         let target = lastPlaybackPosition
         // A rebuilt stream that already opens at the playhead is where it
         // needs to be. Seeking there anyway leaves the player working the head
@@ -107,7 +112,7 @@ extension WatchViewController {
             AppLog.player("recoverPlayback: ready at \(target)s, stream opened there")
             pendingRecoverySeek = false
             resumeAfterRecovery(resume)
-            return true
+            return
         }
         let length = CMTimeGetSeconds(item.duration)
         AppLog.player("recoverPlayback: ready duration=\(length)s seekTo=\(target)s")
@@ -124,7 +129,6 @@ extension WatchViewController {
             }
             self?.resumeAfterRecovery(resume)
         }
-        return true
     }
 
     private func resumeAfterRecovery(_ resume: Bool) {

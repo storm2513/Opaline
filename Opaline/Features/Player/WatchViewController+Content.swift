@@ -552,6 +552,7 @@ extension WatchViewController {
         // In the background the last item plays on until the next one is
         // ready, but its errors are no longer this video's.
         errorLogReader = nil
+        isShowingPlaybackError = false
         isLoadingRelated = true
         allRelatedVideos = []
         visibleRelatedVideos = []

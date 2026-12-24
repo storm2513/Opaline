@@ -10,9 +10,8 @@ extension WatchViewController {
             guard let self else {
                 return
             }
-            // The next video must not inherit a recovery that never landed.
-            (self.isRecoveringPlayback, self.pendingRecoverySeek) = (false, false)
-            self.recovery = RecoveryState()
+            (self.isRecoveringPlayback, self.isShowingPlaybackError) = (false, true)
+            self.recovery = RecoveryState(isFirstStart: self.recovery.isFirstStart)
             self.exitFullscreenIfNeeded()
             self.setErrorStatus(message)
             self.videoPlayerView?.hideBufferingIndicator()
@@ -25,11 +24,13 @@ extension WatchViewController {
     /// plays: AVPlayer can get past an error on its own. Leaving fullscreen
     /// puts the player view back on top, so this runs again after that.
     func raisePlaybackError() {
-        guard !playerStatusLabel.isHidden, playerStatusLabel.textColor == .systemRed else {
+        // In the background the last video plays on while the next one loads,
+        // and the error is the next one's.
+        guard isShowingPlaybackError, savedPlayerForBackground == nil else {
             return
         }
         if videoPlayerView?.player?.timeControlStatus == .playing {
-            playerStatusLabel.isHidden = true
+            (playerStatusLabel.isHidden, isShowingPlaybackError) = (true, false)
         } else {
             playerContainer.bringSubviewToFront(playerStatusLabel)
         }
